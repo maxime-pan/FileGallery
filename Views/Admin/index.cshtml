@@ -1,0 +1,64 @@
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-2 bg-light vh-100">
+            <div class="p-3">
+                <h5>Admin Panel</h5>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/Admin">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/Admin/Categories">Categories</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/Admin/Files">Files</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/Admin/AnonymousUploads">Anonymous Uploads</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/Admin/Settings">Settings</a>
+                    </li>
+                    <li class="nav-item mt-3">
+                        <a class="nav-link" href="/"><i class="fas fa-arrow-left"></i> Back to Site</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-10">
+            <div class="p-4">
+                <h2>Dashboard</h2>
+                <div class="row mt-4">
+                    <div class="col-md-4">
+                        <div class="card text-white bg-primary mb-3">
+                            <div class="card-body">
+                                <h5 class="card-title">Total Categories</h5>
+                                <h2>@ViewBag.TotalCategories</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-white bg-success mb-3">
+                            <div class="card-body">
+                                <h5 class="card-title">Total Files</h5>
+                                <h2>@ViewBag.TotalFiles</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-white bg-warning mb-3">
+                            <div class="card-body">
+                                <h5 class="card-title">Anonymous Uploads</h5>
+                                <h2>@ViewBag.AnonymousUploads</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

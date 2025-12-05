@@ -1,0 +1,143 @@
+@model List<FileGallery.Models.FileItem>
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- Left Sidebar - Categories -->
+        <div class="col-md-3 sidebar">
+            <h5 class="p-3 border-bottom">Categories</h5>
+            <div class="category-list">
+                <div class="category-item @(ViewBag.SelectedCategoryId == null ? "active" : "")"
+                     onclick="location.href='/'">
+                    <i class="fas fa-list"></i> All Files
+                </div>
+                @if (ViewBag.Categories != null)
+                {
+                    foreach (var category in ViewBag.Categories)
+                    {
+                        <div class="category-item @(ViewBag.SelectedCategoryId == category.CategoryId ? "active" : "")"
+                             onclick="location.href='/?categoryId=@category.CategoryId'">
+                            <i class="fas fa-folder"></i> @category.Name
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        <!-- Right Content - Files -->
+        <div class="col-md-9">
+            <div class="p-4">
+                <h4 class="mb-4">Files</h4>
+                @if (Model != null && Model.Any())
+                {
+                    <div class="file-list">
+                        @foreach (var file in Model)
+                        {
+                            <div class="file-item" onclick="openPreview(@file.FileId)">
+                                <div class="d-flex align-items-center">
+                                    <div class="me-3">
+                                        <i class="fas fa-file fa-2x text-primary"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1">@file.FileName</h6>
+                                        <small class="text-muted">
+                                            @(file.Category?.Name ?? "Unknown") |
+                                            @((file.FileSize / 1024.0).ToString("N2")) KB |
+                                            @file.UploadedDate.ToString("MMM dd, yyyy")
+                                        </small>
+                                    </div>
+                                    <div>
+                                        <span class="badge bg-secondary">@file.FileExtension</span>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> No files available in this category.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upload Button -->
+<button class="btn btn-primary btn-lg rounded-circle upload-btn" data-bs-toggle="modal" data-bs-target="#uploadModal" style="width: 60px; height: 60px;">
+    <i class="fas fa-upload"></i>
+</button>
+
+<!-- Upload Modal -->
+<div class="modal fade" id="uploadModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Upload File Anonymously</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="uploadForm" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label">Select File</label>
+                        <input type="file" class="form-control" id="fileInput" name="file" required />
+                    </div>
+                    <div class="alert alert-info">
+                        <small>
+                            <i class="fas fa-info-circle"></i>
+                            Your file will be uploaded anonymously and reviewed by administrators.
+                        </small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="uploadFile()">Upload</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function openPreview(fileId) {
+            window.open('/Home/Preview/' + fileId, '_blank', 'width=1000,height=800');
+        }
+
+        function uploadFile() {
+            const formData = new FormData();
+            const fileInput = document.getElementById('fileInput');
+
+            if (!fileInput.files[0]) {
+                alert('Please select a file');
+                return;
+            }
+
+            formData.append('file', fileInput.files[0]);
+
+            $.ajax({
+                url: '/Home/AnonymousUpload',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    if (response.success) {
+                        alert('File uploaded successfully!');
+                        $('#uploadModal').modal('hide');
+                        document.getElementById('uploadForm').reset();
+                    } else {
+                        alert(response.message);
+                    }
+                },
+                error: function() {
+                    alert('Upload failed. Please try again.');
+                }
+            });
+        }
+    </script>
+}

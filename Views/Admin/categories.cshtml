@@ -1,0 +1,200 @@
+@model List<FileGallery.Models.Category>
+@{
+    ViewData["Title"] = "Manage Categories";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-2 bg-light vh-100">
+            <div class="p-3">
+                <h5>Admin Panel</h5>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a class="nav-link" href="/Admin">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/Admin/Categories">Categories</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Admin/Files">Files</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Admin/AnonymousUploads">Anonymous Uploads</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Admin/Settings">Settings</a></li>
+                    <li class="nav-item mt-3"><a class="nav-link" href="/"><i class="fas fa-arrow-left"></i> Back to Site</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-10">
+            <div class="p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>Manage Categories</h2>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+                        <i class="fas fa-plus"></i> Add Category
+                    </button>
+                </div>
+
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Sort Order</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var category in Model)
+                        {
+                            <tr>
+                                <td>@category.Name</td>
+                                <td>@category.Description</td>
+                                <td>@category.SortOrder</td>
+                                <td>
+                                    <span class="badge @(category.IsActive ? "bg-success" : "bg-secondary")">
+                                        @(category.IsActive ? "Active" : "Inactive")
+                                    </span>
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-warning" onclick="editCategory(@category.CategoryId, '@category.Name', '@category.Description', @category.SortOrder, @category.IsActive.ToString().ToLower())">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteCategory(@category.CategoryId)">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Category Modal -->
+<div class="modal fade" id="addCategoryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Category</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addCategoryForm">
+                    <div class="mb-3">
+                        <label class="form-label">Name</label>
+                        <input type="text" class="form-control" id="addName" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <input type="text" class="form-control" id="addDescription" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Sort Order</label>
+                        <input type="number" class="form-control" id="addSortOrder" value="1" />
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="addIsActive" checked />
+                            <label class="form-check-label" for="addIsActive">Active</label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="addCategory()">Add</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Category Modal -->
+<div class="modal fade" id="editCategoryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Category</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editCategoryForm">
+                    <input type="hidden" id="editCategoryId" />
+                    <div class="mb-3">
+                        <label class="form-label">Name</label>
+                        <input type="text" class="form-control" id="editName" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <input type="text" class="form-control" id="editDescription" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Sort Order</label>
+                        <input type="number" class="form-control" id="editSortOrder" />
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="editIsActive" />
+                            <label class="form-check-label" for="editIsActive">Active</label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="updateCategory()">Update</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function addCategory() {
+            $.post('/Admin/CreateCategory', {
+                name: $('#addName').val(),
+                description: $('#addDescription').val(),
+                sortOrder: $('#addSortOrder').val(),
+                isActive: $('#addIsActive').is(':checked')
+            }, function(response) {
+                if (response.success) {
+                    location.reload();
+                } else {
+                    alert(response.message);
+                }
+            });
+        }
+
+        function editCategory(id, name, desc, order, active) {
+            $('#editCategoryId').val(id);
+            $('#editName').val(name);
+            $('#editDescription').val(desc);
+            $('#editSortOrder').val(order);
+            $('#editIsActive').prop('checked', active);
+            $('#editCategoryModal').modal('show');
+        }
+
+        function updateCategory() {
+            $.post('/Admin/UpdateCategory', {
+                categoryId: $('#editCategoryId').val(),
+                name: $('#editName').val(),
+                description: $('#editDescription').val(),
+                sortOrder: $('#editSortOrder').val(),
+                isActive: $('#editIsActive').is(':checked')
+            }, function(response) {
+                if (response.success) {
+                    location.reload();
+                } else {
+                    alert(response.message);
+                }
+            });
+        }
+
+        function deleteCategory(id) {
+            if (confirm('Are you sure you want to delete this category?')) {
+                $.post('/Admin/DeleteCategory', { id: id }, function(response) {
+                    if (response.success) {
+                        location.reload();
+                    } else {
+                        alert(response.message);
+                    }
+                });
+            }
+        }
+    </script>
+}

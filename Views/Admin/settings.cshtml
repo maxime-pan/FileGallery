@@ -1,0 +1,97 @@
+@model List<FileGallery.Models.AppSettings>
+@{
+    ViewData["Title"] = "Settings";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-2 bg-light vh-100">
+            <div class="p-3">
+                <h5>Admin Panel</h5>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a class="nav-link" href="/Admin">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Admin/Categories">Categories</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Admin/Files">Files</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Admin/AnonymousUploads">Anonymous Uploads</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/Admin/Settings">Settings</a></li>
+                    <li class="nav-item mt-3"><a class="nav-link" href="/"><i class="fas fa-arrow-left"></i> Back to Site</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-10">
+            <div class="p-4">
+                <h2>Application Settings</h2>
+                
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5>Security Settings</h5>
+                    </div>
+                    <div class="card-body">
+                        @{
+                            var adAuthSetting = Model.FirstOrDefault(s => s.SettingKey == "RequireADAuth");
+                        }
+                        <div class="mb-3">
+                            <label class="form-label">Windows AD Authentication</label>
+                            <select class="form-select" id="requireADAuth" onchange="updateSetting('RequireADAuth', this.value)">
+                                <option value="false" @(adAuthSetting?.SettingValue == "false" ? "selected" : "")>Public Access (No Authentication)</option>
+                                <option value="true" @(adAuthSetting?.SettingValue == "true" ? "selected" : "")>AD Users Only</option>
+                            </select>
+                            <small class="form-text text-muted">
+                                When enabled, only Active Directory authenticated users can access the site.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5>Upload Settings</h5>
+                    </div>
+                    <div class="card-body">
+                        @{
+                            var maxSizeSetting = Model.FirstOrDefault(s => s.SettingKey == "MaxUploadSizeMB");
+                            var allowedExtSetting = Model.FirstOrDefault(s => s.SettingKey == "AllowedExtensions");
+                        }
+                        <div class="mb-3">
+                            <label class="form-label">Maximum Upload Size (MB)</label>
+                            <input type="number" class="form-control" id="maxUploadSize" 
+                                   value="@(maxSizeSetting?.SettingValue ?? "50")"
+                                   onchange="updateSetting('MaxUploadSizeMB', this.value)" />
+                            <small class="form-text text-muted">
+                                Maximum file size for anonymous uploads in megabytes.
+                            </small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Allowed File Extensions</label>
+                            <input type="text" class="form-control" id="allowedExtensions" 
+                                   value="@(allowedExtSetting?.SettingValue ?? "")"
+                                   onchange="updateSetting('AllowedExtensions', this.value)" />
+                            <small class="form-text text-muted">
+                                Comma-separated list of allowed file extensions (e.g., .pdf,.doc,.jpg)
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-success mt-4" id="successAlert" style="display: none;">
+                    <i class="fas fa-check-circle"></i> Settings updated successfully!
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateSetting(key, value) {
+            $.post('/Admin/UpdateSetting', { key: key, value: value }, function(response) {
+                if (response.success) {
+                    $('#successAlert').fadeIn().delay(2000).fadeOut();
+                } else {
+                    alert('Failed to update setting: ' + response.message);
+                }
+            });
+        }
+    </script>
+}
